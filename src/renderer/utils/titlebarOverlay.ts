@@ -1,5 +1,5 @@
-// The Windows window controls (titleBarOverlay) sit on the window frame, so
-// they take the colour the frame actually paints. Both senders — the titlebar
+// The Windows window controls (titleBarOverlay) sit on the titlebar, so
+// they take the colour the titlebar actually paints. Both senders — the titlebar
 // sync and the UI-scale sync — read it here, so neither can push a different
 // colour over the other.
 
@@ -35,12 +35,14 @@ export function cssColorToHex(value: string): string | null {
   return null;
 }
 
-/** The overlay's colour pair: the painted frame and the secondary text, both `#rrggbb`. */
+/** The overlay's colour pair: the titlebar background and the secondary text, both `#rrggbb`. */
 export function overlayColors(doc: Document = document): { color: string; symbolColor: string } | null {
   const root = doc.documentElement;
+  const titlebar = doc.querySelector('.wmux-titlebar');
   const frame = doc.querySelector('.wmux-app-root');
   const rootStyle = getComputedStyle(root);
-  const color = (frame ? cssColorToHex(getComputedStyle(frame).backgroundColor) : null)
+  const color = (titlebar ? cssColorToHex(getComputedStyle(titlebar).backgroundColor) : null)
+    ?? (frame ? cssColorToHex(getComputedStyle(frame).backgroundColor) : null)
     ?? cssColorToHex(rootStyle.getPropertyValue('--bg-base'));
   const symbolColor = cssColorToHex(rootStyle.getPropertyValue('--text-sub'));
   return color && symbolColor ? { color, symbolColor } : null;

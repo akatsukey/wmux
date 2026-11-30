@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// Render tests for the dep-free orchestrator-prose markdown subset: fenced
+// Render tests for the orchestrator-prose markdown subset: fenced
 // code, headings, bullet/numbered lists, inline bold/italic/code/links.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -26,6 +26,43 @@ function render(source: string): void {
     root.render(createElement('div', null, renderBrainMarkdown(source)));
   });
 }
+
+describe('transcript math', () => {
+  it('renders equations while keeping code and incomplete input literal', () => {
+    const source = [
+      'Inline $x^2$ and \\(y_1\\).',
+      '$$',
+      '\\frac{1}{2}',
+      '$$',
+      '\\[z=3\\]',
+      '`$code$` and ``a`b $literal$``.',
+      '```text',
+      '$$',
+      '$fenced$',
+      '$$',
+      '```',
+      '~~~text',
+      '$tilde$',
+      '~~~',
+      'Costs $5 and $10. Incomplete $draft',
+    ].join('\n');
+    act(() => root.render(createElement('div', null, renderBrainMarkdown(source, { math: true }))));
+
+    expect(container.querySelectorAll('[data-brain-md-math="inline"] math')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-brain-md-math="display"] math')).toHaveLength(2);
+    expect(Array.from(container.querySelectorAll('code'), (code) => code.textContent)).toEqual(['$code$', 'a`b $literal$']);
+    expect(container.querySelector('pre')?.textContent).toBe('$$\n$fenced$\n$$');
+    expect(container.querySelectorAll('pre')[1]?.textContent).toBe('$tilde$');
+    expect(container.textContent).toContain('Costs $5 and $10. Incomplete $draft');
+  });
+
+  it('preserves invalid TeX and prevents equations from injecting links or images', () => {
+    const source = String.raw`$\frac{$ $\href{https://example.com}{x}$ $\includegraphics{https://example.com/a.png}$`;
+    act(() => root.render(createElement('div', null, renderBrainMarkdown(source, { math: true }))));
+    expect(container.textContent).toContain(String.raw`$\frac{$`);
+    expect(container.querySelector('a, img')).toBeNull();
+  });
+});
 
 describe('renderBrainMarkdown', () => {
   const gh = (src: string) => act(() => {

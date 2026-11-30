@@ -222,6 +222,7 @@ export default function Titlebar() {
           against the native-controls reserve on the right. Its own flex-1
           gap remains the drag surface, with the search & command pill centred
           in it (the palette left the rail: it is not a page). */}
+      <span className="wmux-titlebar-dev flex items-center px-2">DEV VERSION</span>
       <StatusBar />
     </header>
   );

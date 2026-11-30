@@ -411,10 +411,10 @@ export default function ChatV2View({ paneId, active, onTerminal, cwd }: {
   };
 
   return (
-    <div className="wmux-chatv2" data-chatv2="ready" data-status={binding.status} onKeyDown={onKeyDown}>
+    <div className="wmux-chatv2" data-chatv2="ready" data-chat-view data-status={binding.status} onKeyDown={onKeyDown}>
       
       {findOpen && <FindBar blocks={view.session.blocks} onNavigate={setFindId} onClose={closeFind} />}
-      <div className="wmux-chatv2-viewport" ref={scroller} onScroll={onScroll}>
+      <div className="wmux-chatv2-viewport" tabIndex={0} aria-label={t("chat.conversation")} ref={scroller} onScroll={onScroll}>
         <OpenScope.Provider value={view.session.id}>
         <div ref={column} className="wmux-chatv2-column" role="log" aria-label={t('chat.conversation')}>
           {state.hasEarlier && transcriptWindow.hiddenCount === 0 && (

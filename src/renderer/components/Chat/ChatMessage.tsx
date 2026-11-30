@@ -61,7 +61,7 @@ function Prose({ event }: { event: Extract<TurnEvent, { kind: 'assistant_text' }
   return <>{event.text.split(new RegExp(`(${marker}code:\\d+${marker})`, 'g')).map((part, i) => {
     const match = part.startsWith(`${marker}code:`) && part.endsWith(marker)
       ? /^code:(\d+)$/.exec(part.slice(1, -1)) : null;
-    if (!match) return <div key={i}>{renderBrainMarkdown(part)}</div>;
+    if (!match) return <div key={i}>{renderBrainMarkdown(part, { math: true })}</div>;
     const block = event.codeBlocks?.find((b) => b.n === Number(match[1]));
     return block ? <Body key={`${event.id}:${block.n}`} eventId={event.id} body={block}
       label={`${block.lang || t('chat.code')} · ${block.lines} ${t('chat.lines')}${block.path ? ` · ${block.path}` : ''}`} /> : null;

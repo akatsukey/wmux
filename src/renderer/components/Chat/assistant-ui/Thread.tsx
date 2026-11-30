@@ -1,6 +1,6 @@
 // Adapted from assistant-ui's MIT-licensed registry Thread:
 // https://r.assistant-ui.com/thread.json (2026-09-21). See ./LICENSE.
-// Keep its 44rem column, viewport footer, composer and scroll-to-latest control;
+// Keep its centered column, viewport footer, composer and scroll-to-latest control;
 // the thread anchors to the bottom (no top-anchor reserve, 2026-09-25).
 // wmux supplies transcript rows, session notices, composer attachments and Stop;
 // unsupported backend actions (regeneration, editing and voice) are not exposed.
@@ -26,7 +26,7 @@ export function Thread({ status, empty, welcome, history, notices, working, disa
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   return <ThreadPrimitive.Root className="wmux-chat aui-thread-root" data-chat-view>
     {status}
-    <ThreadPrimitive.Viewport className="wmux-chat-viewport" autoScroll>
+    <ThreadPrimitive.Viewport className="wmux-chat-viewport" tabIndex={0} aria-label={t("chat.conversation")} autoScroll>
       <div className="wmux-chat-column" data-empty={empty}>
         {history}
         {welcome}

@@ -129,6 +129,8 @@ export default defineConfig({
     plugins: () => [dropMainServedWasm(), asciiOnlyBundle()],
   },
   build: {
+    // The renderer CSP permits same-origin fonts. Keep KaTeX fonts as files.
+    assetsInlineLimit: (filePath) => /KaTeX_.*\.(?:woff2?|ttf)$/.test(filePath) ? false : undefined,
     // The renderer only ever runs inside this app's own Chromium (Electron 41 →
     // Chrome 146), so Vite's default `modules` target (es2020) buys nothing and
     // actively MISCOMPILES a dependency: below es2021 esbuild lowers logical

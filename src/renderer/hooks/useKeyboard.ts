@@ -437,6 +437,17 @@ export function useKeyboard() {
       document.dispatchEvent(new CustomEvent<BrowserZoomDetail>(BROWSER_ZOOM_EVENT, { detail: { surfaceId, step } }));
       return true;
     };
+    const zoomChatTranscript = (step: PageZoomStep): boolean => {
+      const chat = document.activeElement?.closest<HTMLElement>('[data-chat-view]');
+      if (!chat) return false;
+      const current = Number(chat.dataset.transcriptZoom ?? 100);
+      const next = step === 'reset' ? 100 : Math.max(70, Math.min(200, current + (step === 'in' ? 10 : -10)));
+      chat.dataset.transcriptZoom = String(next);
+      chat.style.setProperty('--chat-transcript-zoom', String(next / 100));
+      return true;
+    };
+    const zoomFocusedSurface = (step: PageZoomStep): boolean =>
+      zoomBrowserPage(step) || zoomChatTranscript(step);
     // Ctrl+Shift+Arrow MOVES focus — pane focus within the active workspace,
     // or (in multiview) focus between grid tiles.
     const moveFocus = (dir: 'up' | 'down' | 'left' | 'right') => {
@@ -626,10 +637,10 @@ export function useKeyboard() {
         if (addScrollbackBookmark(target.term, target.ptyId, store) === 'added') showBookmarkToast();
       },
       toggleFileTree: () => { toggleFileTreePanel(store.getState()); },
-      zoomIn: () => { if (!zoomBrowserPage('in')) zoomFont(FONT_SIZE_STEP); },
-      zoomOut: () => { if (!zoomBrowserPage('out')) zoomFont(-FONT_SIZE_STEP); },
+      zoomIn: () => { if (!zoomFocusedSurface('in')) zoomFont(FONT_SIZE_STEP); },
+      zoomOut: () => { if (!zoomFocusedSurface('out')) zoomFont(-FONT_SIZE_STEP); },
       zoomReset: () => {
-        if (zoomBrowserPage('reset')) return;
+        if (zoomFocusedSurface('reset')) return;
         if (store.getState().terminalFontSize !== FONT_SIZE_DEFAULT) {
           store.getState().setTerminalFontSize(FONT_SIZE_DEFAULT);
         }

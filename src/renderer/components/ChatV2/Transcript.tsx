@@ -103,7 +103,7 @@ const TASK_MARK: Record<string, Mark> = { completed: 'check', in_progress: 'dot'
  * file name and an always-visible Copy, links open (through the app's
  * external-link handler), and emphasis stays off code-like text.
  */
-const renderMarkdown = (text: string) => renderBrainMarkdown(text, { richCode: true, chat: true, links: true, strictEmphasis: true });
+const renderMarkdown = (text: string) => renderBrainMarkdown(text, { richCode: true, chat: true, links: true, strictEmphasis: true, math: true });
 
 function previewSummary(preview: ToolPreview | undefined, title: string, cwd: string): string {
   // A shell preview's own title is the tool name ("Bash"), never a summary.

@@ -657,9 +657,14 @@
 /* assistant-ui registry Thread layout, adapted to wmux theme tokens (Tailwind 3). */
 .wmux-chat { display: flex; flex-direction: column; height: 100%; min-height: 0; font-family: var(--font-ui); font-size: 15px; color: var(--text-main); container-type: inline-size; }
 .wmux-chat-viewport { position: relative; display: flex; flex: 1; min-height: 0; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
-.wmux-chat-column { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: 44rem; margin: 0 auto; padding: 24px 20px 0; }
+.wmux-chat-column { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: 48rem; margin: 0 auto; padding: 24px 20px 0; }
 
 .wmux-chat-messages { display: flex; flex-direction: column; gap: 24px; margin-bottom: 48px; }
+/* Zoom the laid-out transcript while its viewport and composer retain their size. */
+.wmux-chat-messages, .wmux-chatv2-column[role="log"] { zoom: var(--chat-transcript-zoom, 1); }
+[data-brain-md-math="inline"] { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; }
+[data-brain-md-math="display"] { max-width: 100%; overflow-x: auto; }
+[data-brain-md-math="display"] > .katex-display { width: max-content; min-width: 100%; }
 .wmux-chat-messages:empty { display: none; }
 .wmux-chat-message { min-width: 0; overflow-wrap: anywhere; }
 .wmux-chat-user { align-self: flex-end; width: fit-content; max-width: 85%; margin-left: auto; margin-right: 0; padding: 0 8px; }
@@ -718,7 +723,7 @@
    only bordered elements. A settled turn folds its work behind one line under
    its prompt; a run of tool calls is one sans sentence. Type: 14px prose,
    13px work lines, 12px metadata. */
-.wmux-chatv2 { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg-base); color: var(--text-main); font-family: var(--font-ui); font-size: 14px; container-type: inline-size; }
+.wmux-chatv2 { --chat-column-width: 50rem; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg-base); color: var(--text-main); font-family: var(--font-ui); font-size: 14px; container-type: inline-size; }
 .wmux-chatv2-state { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: auto; max-width: 28rem; padding: 16px; color: var(--text-sub); line-height: 1.6; }
 /* The one-time "Show this as a chat?" card: floats in the terminal's corner and takes no layout row. */
 .wmux-chat-first-ask { position: absolute; top: 10px; right: 14px; z-index: 20; display: flex; flex-direction: column; gap: 8px; max-width: 18rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-surface); box-shadow: var(--shadow-popover); color: var(--text-main); font-family: var(--font-ui); font-size: 12.5px; }
@@ -727,10 +732,11 @@
 /* The gutter is reserved on both edges, so the centred column lines up with the dock below whether or not it scrolls. */
 .wmux-chatv2-viewport { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-gutter: stable both-edges; }
 /* Rhythm: 8px between the rows of a turn, 4px between work lines, 28px above each new prompt. */
-.wmux-chatv2-column { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 46rem; margin: 0 auto; padding: 20px 16px 12px; }
+.wmux-chatv2-column { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: var(--chat-column-width); margin: 0 auto; padding: 20px 16px 12px; }
 /* Inside the scroller the 6px gutter on each edge already insets the column: 10px more lines its text up with the composer box. */
 .wmux-chatv2-viewport > .wmux-chatv2-column { padding-left: 10px; padding-right: 10px; }
 /* A new chat: a quiet line right above the composer, where the conversation will start. */
+.wmux-chatv2-column[role="log"] { max-width: calc(var(--chat-column-width) / var(--chat-transcript-zoom, 1)); }
 .wmux-chatv2-empty { justify-content: flex-end; min-height: 100%; gap: 4px; padding-bottom: 16px; }
 .wmux-chatv2-empty strong { font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
 .wmux-chatv2-empty p { color: var(--text-sub); line-height: 1.6; }
@@ -879,7 +885,7 @@ details[open] > .wmux-chatv2-tool-line .wmux-chatv2-chevron { transform: rotate(
 .wmux-chatv2-link:hover { color: var(--accent-blue); }
 .wmux-chatv2-earlier { align-self: center; margin-bottom: 6px; }
 .wmux-chatv2-body-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-.wmux-chatv2-dock { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 16px 12px; }
+.wmux-chatv2-dock { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: var(--chat-column-width); margin: 0 auto; padding: 0 16px 12px; }
 /* Jump to latest: a labelled pill whenever the reader is away from the newest row (or newer rows arrived below);
    floats over the transcript, no layout row. */
 .wmux-chatv2-jump { position: absolute; top: -40px; left: 50%; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-surface); color: var(--text-main); font-size: 12px; white-space: nowrap; box-shadow: var(--shadow-popover); transform: translateX(-50%); }
@@ -2592,6 +2598,17 @@ button.wmux-fleet-device-fold:hover, button.wmux-fleet-device-fold[aria-selected
 .wmux-app-root .wmux-titlebar-segment {
   background-color: transparent;
   box-shadow: none !important;
+}
+.wmux-app-root .wmux-titlebar {
+  background-color: color-mix(in srgb, var(--bg-base) 77%, #b85bf0);
+}
+.wmux-titlebar-dev {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: var(--text-main);
 }
 .wmux-shell-body,
 .wmux-shell-body.flex-row-reverse {
