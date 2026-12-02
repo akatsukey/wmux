@@ -44,7 +44,7 @@ brew install --cask akatsukey/tap/ignamux
 
 Homebrew adds the tap automatically. To add it explicitly, run `brew tap akatsukey/tap`.
 
-You can also [download the ignamux DMG](https://github.com/akatsukey/wmux/releases/latest). This build is unsigned and unnotarized, so macOS Gatekeeper may block it on first launch.
+You can also [download the ignamux DMG](https://github.com/akatsukey/wmux/releases/latest). The current release is signed with the Elysium Sarl Developer ID and notarized by Apple.
 
 ### Upstream wmux
 
