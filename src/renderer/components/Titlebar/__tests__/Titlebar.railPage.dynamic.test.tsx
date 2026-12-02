@@ -90,16 +90,16 @@ describe('titlebar workspace chrome', () => {
     expect(useStore.getState().sidebarVisible).toBe(true);
   });
 
-  it('orders wmux, then the toggle, and keeps the brand at one x, open or collapsed', () => {
+  it('orders the wordmark, then the toggle, and keeps the brand at one x, open or collapsed', () => {
     mount({});
     const segment = () => container.querySelector<HTMLElement>('.wmux-titlebar-segment')!;
     const header = () => container.querySelector<HTMLElement>('[data-testid="titlebar"]')!;
     const order = () => [...segment().children].map((el) => (el.hasAttribute('data-sidebar-toggle') ? 'toggle' : el.textContent?.trim()));
     const brandX = () => (parseFloat(header().style.paddingLeft) || 0) + (parseFloat(segment().style.paddingLeft) || 0);
     const open = brandX();
-    expect(order()).toEqual(['wmux', 'toggle']);
+    expect(order()).toEqual(['ignamux', 'toggle']);
     act(() => useStore.setState({ sidebarVisible: false }));
-    expect(order()).toEqual(['wmux', 'toggle']);
+    expect(order()).toEqual(['ignamux', 'toggle']);
     expect(brandX()).toBe(open);
     expect(open).toBe(MAC_TRAFFIC_LIGHT_RESERVE + BRAND_INSET);
     // The toggle sits right beside the brand, never pushed to the segment's end.

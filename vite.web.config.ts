@@ -87,10 +87,22 @@ export function webStubs(): Plugin {
   };
 }
 
+// The daemon serves WOFF2. Drop any legacy font fallbacks before Vite emits assets.
+function katexWebFonts(): Plugin {
+  return {
+    name: 'wmux-katex-web-fonts',
+    enforce: 'pre',
+    transform(css, id) {
+      if (!id.replaceAll('\\', '/').endsWith('/katex/dist/katex.min.css')) return null;
+      return css.replace(/,\s*url\([^)]*\.(?:woff|ttf)[^)]*\)\s*format\([^)]*\)/g, '');
+    },
+  };
+}
+
 export default defineConfig({
   root,
   base: '/app/',
-  plugins: [webStubs(), react()],
+  plugins: [webStubs(), katexWebFonts(), react()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     // The browser has no Node `process`; React and zustand read NODE_ENV.

@@ -192,6 +192,7 @@ export default function Titlebar() {
         paddingLeft: reserveInSegment ? 0 : macReserve,
       } as CSSProperties}
       data-testid="titlebar"
+      data-build={process.env.NODE_ENV === 'development' ? 'dev' : 'fork'}
       {...tokenAttrs('bgBase', 'bg')}
     >
       <div
@@ -210,9 +211,9 @@ export default function Titlebar() {
         {...tokenAttrs('bgMantle', 'bg')}
       >
         <span className="text-[14px] font-semibold text-[var(--text-main)] tracking-tight" {...tokenAttrs('textMain', 'text')}>
-          wmux
+          ignamux
         </span>
-        {/* Left to right: wmux, then the sidebar toggle right beside it (the
+        {/* Left to right: wordmark, then the sidebar toggle right beside it (the
             segment's 8px gap), open or collapsed. New workspace is never
             here: the sidebar's header and the rail carry it. */}
         <SidebarToggle />
@@ -222,6 +223,14 @@ export default function Titlebar() {
           against the native-controls reserve on the right. Its own flex-1
           gap remains the drag surface, with the search & command pill centred
           in it (the palette left the rail: it is not a page). */}
+      <div className="wmux-titlebar-brand">
+        {process.env.NODE_ENV === 'development' ? 'DEV VERSION' : (
+          <>
+            <span>ELYSIUM LABS</span>
+            <span className="wmux-titlebar-build">FORKED VERSION</span>
+          </>
+        )}
+      </div>
       <StatusBar />
     </header>
   );

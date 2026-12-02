@@ -228,7 +228,7 @@ export function createWindow(
     ...(plan.fullScreen ? { fullscreen: true } : {}),
     minWidth: MIN_WINDOW_SIZE.width,
     minHeight: MIN_WINDOW_SIZE.height,
-    title: 'wmux',
+    title: app.name,
     // Resolve via app.isPackaged (mirrors tray.ts) — not NODE_ENV, which isn't
     // reliably set and could send an unpackaged build to the packaged path.
     icon: app.isPackaged
