@@ -169,10 +169,20 @@ function resolveDeveloperIdIdentity(hook: string): { sha1: string; name: string 
 // refresh the ad-hoc signature after repackaging. Developer ID is resolved by
 // team (resolveDeveloperIdIdentity). entitlements는 hardened-runtime 예외(RunAsNode + node-pty)를
 // 부여한다(build/entitlements.mac.plist).
+function macNotaryCredentials() {
+  const { APPLE_TEAM_ID, APPLE_NOTARY_KEYCHAIN_PROFILE, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD } = process.env;
+  if (!APPLE_TEAM_ID) return undefined;
+  if (APPLE_NOTARY_KEYCHAIN_PROFILE) return { keychainProfile: APPLE_NOTARY_KEYCHAIN_PROFILE };
+  if (APPLE_ID && APPLE_APP_SPECIFIC_PASSWORD) {
+    return { appleId: APPLE_ID, appleIdPassword: APPLE_APP_SPECIFIC_PASSWORD, teamId: APPLE_TEAM_ID };
+  }
+  return undefined;
+}
+
 async function signMacAppIfConfigured(appPath: string, terminalCoreDir?: string): Promise<void> {
-  const { APPLE_TEAM_ID, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD } = process.env;
   if (process.platform !== 'darwin') return;
-  if (!APPLE_TEAM_ID || !APPLE_ID || !APPLE_APP_SPECIFIC_PASSWORD) {
+  const credentials = macNotaryCredentials();
+  if (!credentials) {
     const { execFileSync } = require('node:child_process');
     console.log('[postPackage] Refreshing the macOS ad-hoc signature.');
     execFileSync('codesign', [
@@ -229,9 +239,7 @@ async function signMacAppIfConfigured(appPath: string, terminalCoreDir?: string)
   console.log('[postPackage] 노타라이즈 (notarytool, 수 분 소요)...');
   await notarize({
     appPath,
-    appleId: APPLE_ID,
-    appleIdPassword: APPLE_APP_SPECIFIC_PASSWORD,
-    teamId: APPLE_TEAM_ID,
+    ...credentials,
   });
 
   // 3) 스테이플: 노타라이즈 티켓을 .app에 부착(오프라인 Gatekeeper 통과용).
@@ -252,9 +260,9 @@ async function signMacAppIfConfigured(appPath: string, terminalCoreDir?: string)
 // Must run in postMake, not postPackage: MakerDMG builds the image after the
 // package step, so there is no .dmg to sign yet when the app is signed.
 async function signMacDmgIfConfigured(dmgPath: string): Promise<void> {
-  const { APPLE_TEAM_ID, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD } = process.env;
   if (process.platform !== 'darwin') return;
-  if (!APPLE_TEAM_ID || !APPLE_ID || !APPLE_APP_SPECIFIC_PASSWORD) {
+  const credentials = macNotaryCredentials();
+  if (!credentials) {
     console.log('[postMake] No Apple credentials — leaving the DMG unsigned.');
     return;
   }
@@ -274,9 +282,7 @@ async function signMacDmgIfConfigured(dmgPath: string): Promise<void> {
   console.log('[postMake] Notarizing DMG (notarytool, takes a few minutes)...');
   await notarize({
     appPath: dmgPath,
-    appleId: APPLE_ID,
-    appleIdPassword: APPLE_APP_SPECIFIC_PASSWORD,
-    teamId: APPLE_TEAM_ID,
+    ...credentials,
   });
 
   console.log('[postMake] DMG sign + notarize + staple done.');
@@ -721,9 +727,7 @@ const config: ForgeConfig = {
       // 키를 읽는데, 미서명(로컬 dev/UNSIGNED) 바이너리는 hardened runtime 자격이
       // 없어 keychain 접근이 거부된다(errSecAuthFailed -25293, 매 실행 콘솔 에러).
       // Apple 자격증명 3개가 모두 있는 정식 빌드에서만 활성화한다.
-      [FuseV1Options.EnableCookieEncryption]: Boolean(
-        process.env.APPLE_TEAM_ID && process.env.APPLE_ID && process.env.APPLE_APP_SPECIFIC_PASSWORD,
-      ),
+      [FuseV1Options.EnableCookieEncryption]: Boolean(macNotaryCredentials()),
       [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
       [FuseV1Options.EnableNodeCliInspectArguments]: false,
       // Disabled: postPackage hook repacks asar (for node-pty), which changes the hash.
