@@ -267,6 +267,7 @@ export const en = {
   'chat.terminal': "Terminal",
   'chat.chat': "Chat",
   'chat.conversation': "Conversation",
+  'chat.resizeColumn': 'Resize chat column (double-click to reset)',
   'chat.loading': "Loading conversation…",
   'chat.loadEarlier': "Load earlier messages",
   'chat.unavailable': "This session has no readable conversation yet",

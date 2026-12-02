@@ -637,6 +637,10 @@ delete process.env[FIRSTRUN_RELAUNCH_ENV];
 if (!app.isPackaged && !process.env.WMUX_DATA_SUFFIX) {
   process.env.WMUX_DATA_SUFFIX = '-dev';
 }
+// The branded macOS build has its own daemon and hooks even under /Applications.
+if (process.platform === 'darwin' && app.isPackaged && app.name === 'ignamux' && !process.env.WMUX_DATA_SUFFIX) {
+  process.env.WMUX_DATA_SUFFIX = '-igna';
+}
 // A packaged copy run outside /Applications (DMG, AppTranslocation, forge out/,
 // Downloads) gets its own data too, so it cannot take over the installed app's
 // daemon, socket, token or CLI shim. One realpath; see shouldUsePortableData.
@@ -2736,7 +2740,7 @@ app.on('ready', async () => {
   // best-practice for downstream redistribution and complements the
   // bundled LICENSE / THIRD_PARTY_NOTICES files.
   app.setAboutPanelOptions({
-    applicationName: 'wmux',
+    applicationName: app.name,
     applicationVersion: app.getVersion(),
     version: app.getVersion(),
     copyright: 'MIT License — see LICENSE in the install folder.',
@@ -3721,8 +3725,8 @@ async function confirmQuit(win: BrowserWindow): Promise<void> {
   try {
     const { response } = await dialog.showMessageBox(win, {
       type: 'question',
-      title: 'Quit wmux',
-      message: 'Quit wmux?',
+      title: `Quit ${app.name}`,
+      message: `Quit ${app.name}?`,
       detail: 'Your terminal sessions keep running in the background and reattach the next time you open wmux.',
       buttons: ['Quit', 'Cancel'],
       defaultId: 1,

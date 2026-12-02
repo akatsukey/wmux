@@ -53,7 +53,7 @@ function build(): BrowserWindow {
     // hairline are the window's edge in every theme.
     transparent: true,
     backgroundColor: '#00000000',
-    title: 'wmux quick launch',
+    title: 'ignamux quick launch',
     // Its own preload exposes only the composer's calls, and the renderer is
     // sandboxed: this window can start agents, nothing else.
     webPreferences: {

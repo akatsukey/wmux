@@ -20,7 +20,7 @@ import * as path from 'path';
 // `wmux-{version} Setup.exe` (space), which 404s the Choco install and
 // fails the `\.Setup\.exe$` regex — silently, because winget-releaser
 // runs with continue-on-error.
-const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf-8')) as { version: string };
+const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf-8')) as { name: string; productName: string; version: string };
 const SQUIRREL_SETUP_EXE = `wmux-${pkg.version}.Setup.exe`;
 // The Rust terminal core is wmux's only terminal engine, so every package
 // ships it (the WMUX_PACKAGE_TERMINAL_CORE opt-in is gone; release.yml still
@@ -284,6 +284,7 @@ const config: ForgeConfig = {
     ignoreModules: ['node-pty'],
   },
   packagerConfig: {
+    executableName: process.platform === 'darwin' ? pkg.productName : pkg.name,
     asar: {
       unpack: '**/node_modules/node-pty/**',
     },
@@ -576,7 +577,7 @@ const config: ForgeConfig = {
         // signing, and only the module/DLLs from this package. No running app or
         // user settings are touched. A broken native option must fail the build.
         const executable = appBundle
-          ? path.join(outputPath, appBundle, 'Contents', 'MacOS', 'wmux')
+          ? path.join(outputPath, appBundle, 'Contents', 'MacOS', pkg.productName)
           : path.join(outputPath, targetPlatform === 'win32' ? 'wmux.exe' : 'wmux');
         require('node:child_process').execFileSync(executable, [
           path.join(__dirname, 'scripts/verify-native-terminal-package.cjs'), resourcesDir,

@@ -16,6 +16,7 @@ import { useStore } from '../../stores';
 import { focusPaneByPtyId } from '../../hooks/useNotificationListener';
 import { useTranscriptWindow } from '../shared/useTranscriptWindow';
 import { ArrowIcon } from './ArrowIcon';
+import { ChatWidthHandle } from '../Chat/ChatWidthHandle';
 
 const NEAR_BOTTOM_PX = 48;
 /** How far above the newest row the reader has to be before "Jump to latest" shows by itself. */
@@ -363,7 +364,7 @@ export default function ChatV2View({ paneId, active, onTerminal, cwd }: {
             <RunsIn paneId={paneId} hint={cwd} />
           </div>
         </div>
-        <div className="wmux-chatv2-dock">
+        <div className="wmux-chatv2-dock" data-chat-width-anchor>
           {error}
           <Composer
             paneId={paneId}
@@ -386,6 +387,7 @@ export default function ChatV2View({ paneId, active, onTerminal, cwd }: {
             onStop={() => undefined}
           />
         </div>
+        <ChatWidthHandle />
       </div>
     );
   }
@@ -434,7 +436,7 @@ export default function ChatV2View({ paneId, active, onTerminal, cwd }: {
         </div>
         </OpenScope.Provider>
       </div>
-      <div className="wmux-chatv2-dock">
+      <div className="wmux-chatv2-dock" data-chat-width-anchor>
         <div className="sr-only" role="status" aria-live="polite" data-chatv2-announce>{announce}</div>
         {(newBelow || away) && (
           <button type="button" className="wmux-chatv2-jump" title={t('chat.scrollToBottom')} data-chatv2-jump data-new={newBelow || undefined} onClick={toLatest}>
@@ -501,6 +503,7 @@ export default function ChatV2View({ paneId, active, onTerminal, cwd }: {
           <div className="wmux-chatv2-status" data-status={binding.status}>{binding.error?.message ?? S.status[binding.status]}</div>
         )}
       </div>
+      <ChatWidthHandle />
     </div>
   );
 }

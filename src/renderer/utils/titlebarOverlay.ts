@@ -41,9 +41,11 @@ export function overlayColors(doc: Document = document): { color: string; symbol
   const titlebar = doc.querySelector('.wmux-titlebar');
   const frame = doc.querySelector('.wmux-app-root');
   const rootStyle = getComputedStyle(root);
-  const color = (titlebar ? cssColorToHex(getComputedStyle(titlebar).backgroundColor) : null)
+  const titlebarStyle = titlebar ? getComputedStyle(titlebar) : null;
+  const color = (titlebarStyle ? cssColorToHex(titlebarStyle.backgroundColor) : null)
     ?? (frame ? cssColorToHex(getComputedStyle(frame).backgroundColor) : null)
     ?? cssColorToHex(rootStyle.getPropertyValue('--bg-base'));
-  const symbolColor = cssColorToHex(rootStyle.getPropertyValue('--text-sub'));
+  const symbolColor = cssColorToHex(titlebarStyle?.getPropertyValue('--text-sub') ?? '')
+    ?? cssColorToHex(rootStyle.getPropertyValue('--text-sub'));
   return color && symbolColor ? { color, symbolColor } : null;
 }

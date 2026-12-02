@@ -200,7 +200,7 @@ export function buildAppMenuTemplate(opts: {
     template.push(
       quitAndStop
         ? {
-            label: 'wmux',
+            label: app.name || 'wmux',
             submenu: [
               { role: 'about' },
               { type: 'separator' },

@@ -655,9 +655,30 @@
 .wmux-chat-toggle button[aria-pressed="true"] { background: var(--bg-surface); color: var(--text-main); }
 .wmux-chat-toggle button:hover { color: var(--text-main); }
 /* assistant-ui registry Thread layout, adapted to wmux theme tokens (Tailwind 3). */
-.wmux-chat { display: flex; flex-direction: column; height: 100%; min-height: 0; font-family: var(--font-ui); font-size: 15px; color: var(--text-main); container-type: inline-size; }
+.wmux-chat { --chat-column-width: 48rem; position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; font-family: var(--font-ui); font-size: 15px; color: var(--text-main); container-type: inline-size; }
 .wmux-chat-viewport { position: relative; display: flex; flex: 1; min-height: 0; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
-.wmux-chat-column { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: 48rem; margin: 0 auto; padding: 24px 20px 0; }
+.wmux-chat-column { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: var(--chat-column-width); margin: 0 auto; padding: 24px 20px 0; }
+.wmux-chat-width-handle {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 50%;
+  inset-inline-end: max(0px, calc((100% - var(--chat-column-width)) / 2 - 6px));
+  width: 12px;
+  height: 48px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+.wmux-chat-width-handle::after {
+  content: '';
+  width: 2px;
+  height: 28px;
+  border-radius: 2px;
+  background: var(--text-muted);
+}
+.wmux-chat-width-handle:is(:hover, :focus-visible, [data-dragging])::after { background: var(--accent); }
 
 .wmux-chat-messages { display: flex; flex-direction: column; gap: 24px; margin-bottom: 48px; }
 /* Zoom the laid-out transcript while its viewport and composer retain their size. */
@@ -2599,16 +2620,33 @@ button.wmux-fleet-device-fold:hover, button.wmux-fleet-device-fold[aria-selected
   background-color: transparent;
   box-shadow: none !important;
 }
-.wmux-app-root .wmux-titlebar {
+.wmux-app-root .wmux-titlebar[data-build="dev"] {
   background-color: color-mix(in srgb, var(--bg-base) 77%, #b85bf0);
 }
-.wmux-titlebar-dev {
+.wmux-app-root .wmux-titlebar[data-build="fork"] {
+  --text-main: #edf5ff;
+  --text-sub: #c3d6ee;
+  --text-muted: #a3bbd9;
+  --text-subtle: #98b1d1;
+  background-color: #09162b;
+  background-image: linear-gradient(90deg, #0b1932, #152e53 46%, #09162b);
+}
+.wmux-titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px;
   flex-shrink: 0;
   white-space: nowrap;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .05em;
   color: var(--text-main);
+}
+.wmux-titlebar-build {
+  border-inline-start: 1px solid color-mix(in srgb, var(--text-sub) 35%, transparent);
+  padding-inline-start: 8px;
+  color: var(--text-sub);
 }
 .wmux-shell-body,
 .wmux-shell-body.flex-row-reverse {
