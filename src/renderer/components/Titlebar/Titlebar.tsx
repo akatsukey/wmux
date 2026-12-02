@@ -192,7 +192,7 @@ export default function Titlebar() {
         paddingLeft: reserveInSegment ? 0 : macReserve,
       } as CSSProperties}
       data-testid="titlebar"
-      data-build={import.meta.env.DEV ? 'dev' : 'fork'}
+      data-build={process.env.NODE_ENV === 'development' ? 'dev' : 'fork'}
       {...tokenAttrs('bgBase', 'bg')}
     >
       <div
@@ -224,7 +224,7 @@ export default function Titlebar() {
           gap remains the drag surface, with the search & command pill centred
           in it (the palette left the rail: it is not a page). */}
       <div className="wmux-titlebar-brand">
-        {import.meta.env.DEV ? 'DEV VERSION' : (
+        {process.env.NODE_ENV === 'development' ? 'DEV VERSION' : (
           <>
             <span>ELYSIUM LABS</span>
             <span className="wmux-titlebar-build">FORKED VERSION</span>
