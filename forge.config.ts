@@ -165,15 +165,20 @@ function resolveDeveloperIdIdentity(hook: string): { sha1: string; name: string 
 // 순서로 처리해야 한다.
 //
 // Apple 자격증명(APPLE_TEAM_ID/APPLE_ID/APPLE_APP_SPECIFIC_PASSWORD) 3개가
-// 모두 있을 때만 동작하고, 없으면 UNSIGNED 빌드를 그대로 만든다(로컬 dev나
-// secrets 미설정 CI). The Developer ID Application identity is resolved by
+// 모두 있을 때 Developer ID 서명과 노타라이즈를 수행한다. Without credentials,
+// refresh the ad-hoc signature after repackaging. Developer ID is resolved by
 // team (resolveDeveloperIdIdentity). entitlements는 hardened-runtime 예외(RunAsNode + node-pty)를
 // 부여한다(build/entitlements.mac.plist).
 async function signMacAppIfConfigured(appPath: string, terminalCoreDir?: string): Promise<void> {
   const { APPLE_TEAM_ID, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD } = process.env;
   if (process.platform !== 'darwin') return;
   if (!APPLE_TEAM_ID || !APPLE_ID || !APPLE_APP_SPECIFIC_PASSWORD) {
-    console.log('[postPackage] Apple 자격증명 없음 — UNSIGNED 빌드로 진행.');
+    const { execFileSync } = require('node:child_process');
+    console.log('[postPackage] Refreshing the macOS ad-hoc signature.');
+    execFileSync('codesign', [
+      '--force', '--deep', '--sign', '-', '--preserve-metadata=entitlements,flags', appPath,
+    ], { stdio: 'inherit' });
+    execFileSync('codesign', ['--verify', '--deep', '--strict', appPath], { stdio: 'inherit' });
     return;
   }
 
@@ -561,7 +566,7 @@ const config: ForgeConfig = {
 
       // 8. macOS 서명 + 노타라이즈 + 스테이플 — 반드시 위의 모든 파일 조작
       //    (asar 재패킹 + daemon-bundle node-pty 복사 + chmod)이 끝난 "뒤"에
-      //    수행해야 서명이 깨지지 않는다. darwin이 아니거나 자격증명 없으면 no-op.
+      //    수행해야 서명이 깨지지 않는다. Without Apple credentials, sign ad hoc.
       if (appBundle) {
         await signMacAppIfConfigured(
           path.join(outputPath, appBundle),
